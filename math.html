@@ -136,18 +136,18 @@ const GRAVITY = -0.012;
 const EXPLODE_LIFETIME = 110; // frames before we clear everything out
 
 function init() {
-  scene = createBaseScene();
+  scene = initScene();
 
   camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  renderer = createRenderer();
+  renderer = initRender();
 
-  orbitCam = createOrbitCamera(camera, { theta: 0.9, phi: 1.0, dist: 22, minDist: 4, maxDist: 50, lookY: 1 });
+  orbitCam = makeCam(camera, { theta: 0.9, phi: 1.0, dist: 22, minDist: 4, maxDist: 50, lookY: 1 });
   orbitCam.attach(renderer.domElement);
-  setupResize(camera, renderer);
+  fixResize(camera, renderer);
 
   // center "sun" sphere
   const sunGeo = new THREE.SphereGeometry(1, 24, 24);
-  const sunMat = new THREE.MeshStandardMaterial({ map: makeSunTexture(), emissive: 0xffa500, emissiveIntensity: 0.4 });
+  const sunMat = new THREE.MeshStandardMaterial({ map: sunTex(), emissive: 0xffa500, emissiveIntensity: 0.4 });
   const sun = new THREE.Mesh(sunGeo, sunMat);
   scene.add(sun);
 
