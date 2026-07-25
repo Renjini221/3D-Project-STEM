@@ -1,0 +1,158 @@
+/* shared styles across all the subject pages - sorry if its messy lol */
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #7ec8ff 0%, #b8f2c9 50%, #fff6a3 100%);
+  font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+}
+
+/* nav bar - links between the 3 subject pages + home */
+#nav-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 15;
+  background: #ffffffcc;
+  border: 3px solid #333;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 4px 4px 0px #333;
+}
+.nav-link {
+  font-family: "Comic Sans MS", cursive;
+  background: #e9ecef;
+  border: 3px solid #adb5bd;
+  color: #495057;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+}
+.nav-link.act {
+  background: #ffd43b;
+  border-color: #f08c00;
+  color: #333;
+}
+.nav-link:hover {
+  filter: brightness(1.05);
+}
+
+/* cont = the main info/description container box */
+#cont {
+  position: absolute;
+  top: 65px;
+  left: 10px;
+  background: #fff59d;
+  border: 4px dashed #ff6f61;
+  padding: 10px 16px;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0px #333;
+  max-width: 320px;
+  z-index: 10;
+}
+#cont h1 {
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  color: #d6336c;
+  text-shadow: 1px 1px 0 #fff;
+}
+#cont p {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #333;
+  line-height: 1.4;
+}
+#cont .made-by {
+  font-size: 11px;
+  color: #555;
+  margin-top: 8px;
+}
+
+#inst {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: #ffffffcc;
+  border: 3px solid #4dabf7;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #1864ab;
+  z-index: 10;
+}
+
+button {
+  font-family: "Comic Sans MS", cursive;
+  background: #ff922b;
+  border: 3px solid #d9480f;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  margin-top: 6px;
+  margin-right: 4px;
+}
+button:hover {
+  background: #ffa94d;
+}
+button:disabled {
+  background: #ced4da;
+  border-color: #868e96;
+  cursor: not-allowed;
+}
+button.boom {
+  background: #fa5252;
+  border-color: #9b0000;
+}
+button.boom:hover {
+  background: #ff6b6b;
+}
+button.blue {
+  background: #339af0;
+  border-color: #1864ab;
+}
+button.blue:hover {
+  background: #4dabf7;
+}
+button.grn {
+  background: #51cf66;
+  border-color: #2b8a3e;
+}
+button.grn:hover {
+  background: #69db7c;
+}
+
+/* generic little info read panel, reused per-page with different border colors */
+.read {
+  position: absolute;
+  top: 65px;
+  right: 10px;
+  background: #fff;
+  border: 3px solid #7048e8;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #3b0764;
+  z-index: 10;
+  max-width: 210px;
+  line-height: 1.5;
+}
+.read .line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.read .lbl {
+  font-weight: bold;
+}
