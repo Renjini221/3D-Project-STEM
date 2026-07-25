@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>the golden spiral!! :)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #step-cnt {
+    position: absolute;
+    top: 65px;
+    right: 10px;
+    background: #d0bfff;
+    border: 3px solid ;
+    border-radius: 50%;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 12px;
+    color: purple;
+    z-index: 10;
+    text-align: center;
+  }
+  #step-cnt b {
+    font-size: 22px;
+  }
+
+  #math-read {
+    top: 145px;
+    border-color: blue;
+    color: purple;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  }
+  #math-read.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  #math-read .lbl {
+    color: blue;
+  }
+
+  #meme-pop {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  }
+  #meme-pop.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  #meme-pop img {
+    max-width: 320px;
+    max-height: 320px;
+    border: 5px solid #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 0 5px red, 8px 8px 0px grey;
+  }
+  #meme-pop .cap {
+    text-align: center;
+    background: white;
+    border: 3px solid grey;
+    border-radius: 8px;
+    padding: 4px 10px;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    color: red;
+  }
+</style>
+</head>
+<body>
+
+<div id="nav-bar">
+  <a class="nav-link" href="index.html">home</a>
+  <a class="nav-link act" href="math.html"> math</a>
+  <a class="nav-link" href="physics.html"> physics</a>
+  <a class="nav-link" href="chemistry.html"> chemistry</a>
+</div>
+
+<div id="cont">
+  <h1>The Golden Spiral!! </h1>
+  <p>this website shows the golden ratio (about 1.618) using 3d shapes that get bigger by that amount each time. its actually kinda crazy that this shows up in nature so much (shells, flowers, even galaxies)</p>
+  <p>click the button to add the next shape in the spiral! watch the numbers update on the right - thats the actual golden ratio math happening live</p>
+  <button id="add-btn" onclick="nextStep()">add next shape </button>
+  <button class="boom" onclick="explodeSpiral()">EXPLODE </button>
+  <p class="made-by">made for hack club polygon by me :) — three.js is hard but fun lol</p>
+</div>
+
+<div id="step-cnt">
+  step<br><b id="step-num">0</b>/10
+</div>
+
+<div id="math-read" class="read">
+  <div class="line"><span class="lbl">angle:</span><span id="math-ang">–</span></div>
+  <div class="line"><span class="lbl">radius:</span><span id="math-rad">–</span></div>
+  <div class="line"><span class="lbl">scale:</span><span id="math-scl">–</span></div>
+  <div class="line"><span class="lbl">× bigger:</span><span id="math-grow">–</span></div>
+</div>
+
+<div id="inst">
+   drag to look around · scroll to zoom
+</div>
+
+<div id="meme-pop">
+  <img src="tonystark.png" alt="meme reference">
+  <div class="cap">and i— took that personally</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// hiiii ok so heres how this works:
+// im placing cube+sphere pairs along a spiral path where each one
+// is 1.618x (the golden ratio, called "phi") bigger than the last one
+// and rotated by the golden angle (137.5 degrees) around the center
+
+const PHI = 1.61803398875;
+const GOLDEN_ANGLE = 137.5 * (Math.PI / 180);
+
+let scene, camera, renderer, orbitCam;
+let shapes = [];
+let currentStep = 0;
+const MAX_STEPS = 10;
+
+let isExploding = false;
+const GRAVITY = -0.012;
+const EXPLODE_LIFETIME = 110; // frames before we clear everything out
+
+function init() {
+  scene = createBaseScene();
+
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  renderer = createRenderer();
+
+  orbitCam = createOrbitCamera(camera, { theta: 0.9, phi: 1.0, dist: 22, minDist: 4, maxDist: 50, lookY: 1 });
+  orbitCam.attach(renderer.domElement);
+  setupResize(camera, renderer);
+
+  // center "sun" sphere
+  const sunGeo = new THREE.SphereGeometry(1, 24, 24);
+  const sunMat = new THREE.MeshStandardMaterial({ map: makeSunTexture(), emissive: 0xffa500, emissiveIntensity: 0.4 });
+  const sun = new THREE.Mesh(sunGeo, sunMat);
+  scene.add(sun);
+
+  // a torus just floating up top bc why not, it looked cool when i tried it
+  const torusGeo = new THREE.TorusGeometry(3, 0.15, 12, 48);
+  const torusMat = new THREE.MeshStandardMaterial({ color: 0x845ef7 });
+  const torus = new THREE.Mesh(torusGeo, torusMat);
+  torus.position.y = 6;
+  torus.rotation.x = Math.PI / 2.3;
+  scene.add(torus);
+  window.__torus = torus;
+
+  nextStep();
+  nextStep();
+  nextStep();
+}
+
+// adds the next shape in the golden spiral sequence
+function nextStep() {
+  if (currentStep >= MAX_STEPS || isExploding) return;
+
+  currentStep++;
+  document.getElementById('step-num').innerText = currentStep;
+
+  const radius = 1.2 * Math.pow(Math.sqrt(PHI), currentStep);
+  const angle = currentStep * GOLDEN_ANGLE;
+
+  const x = radius * Math.cos(angle);
+  const z = radius * Math.sin(angle);
+
+  const scale = 0.35 * Math.pow(PHI, currentStep * 0.28);
+
+  let geo;
+  if (currentStep % 2 === 0) {
+    geo = new THREE.BoxGeometry(1, 1, 1);
+  } else {
+    geo = new THREE.SphereGeometry(0.6, 16, 16);
+  }
+
+  const hue = (currentStep * 36) % 360;
+  const color = new THREE.Color(`hsl(${hue}, 80%, 60%)`);
+  const mat = new THREE.MeshStandardMaterial({ color: color });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.scale.set(scale, scale, scale);
+  mesh.position.set(x, scale, z);
+  mesh.userData.spinSpeed = 0.005 + Math.random() * 0.01;
+
+  scene.add(mesh);
+  shapes.push(mesh);
+
+  const readEl = document.getElementById('math-read');
+  document.getElementById('math-ang').innerText = (angle * 180 / Math.PI % 360).toFixed(1) + '°';
+  document.getElementById('math-rad').innerText = radius.toFixed(2);
+  document.getElementById('math-scl').innerText = scale.toFixed(2) + 'x';
+  document.getElementById('math-grow').innerText = 'φ = ' + PHI.toFixed(3);
+  readEl.classList.add('show');
+}
+
+// sends every shape flying outward from the center then clears everything.lol
+function explodeSpiral() {
+  if (shapes.length === 0 || isExploding) return;
+
+  isExploding = true;
+  document.getElementById('add-btn').disabled = true;
+
+  document.getElementById('meme-pop').classList.add('show');
+
+  for (const s of shapes) {
+    const dir = new THREE.Vector3(s.position.x, s.position.y, s.position.z).normalize();
+    const power = 0.25 + Math.random() * 0.35;
+
+    s.userData.velocity = new THREE.Vector3(
+      dir.x * power + (Math.random() - 0.5) * 0.15,
+      Math.abs(dir.y) * power + 0.25 + Math.random() * 0.25,
+      dir.z * power + (Math.random() - 0.5) * 0.15
+    );
+
+    s.userData.explodeSpin = {
+      x: (Math.random() - 0.5) * 0.3,
+      y: (Math.random() - 0.5) * 0.3,
+      z: (Math.random() - 0.5) * 0.3
+    };
+
+    s.material.transparent = true;
+    s.userData.explodeFrame = 0;
+  }
+}
+
+function finishExplode() {
+  for (const s of shapes) {
+    scene.remove(s);
+  }
+  shapes = [];
+  currentStep = 0;
+  document.getElementById('step-num').innerText = 0;
+  document.getElementById('math-read').classList.remove('show');
+  document.getElementById('add-btn').disabled = false;
+  isExploding = false;
+
+  setTimeout(() => {
+    document.getElementById('meme-pop').classList.remove('show');
+  }, 600);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if (isExploding) {
+    let maxFrame = 0;
+
+    for (const s of shapes) {
+      if (!s.userData.velocity) continue;
+
+      s.userData.velocity.y += GRAVITY;
+      s.position.add(s.userData.velocity);
+
+      s.rotation.x += s.userData.explodeSpin.x;
+      s.rotation.y += s.userData.explodeSpin.y;
+      s.rotation.z += s.userData.explodeSpin.z;
+
+      s.userData.explodeFrame++;
+      maxFrame = Math.max(maxFrame, s.userData.explodeFrame);
+
+      const fadeStart = EXPLODE_LIFETIME - 30;
+      if (s.userData.explodeFrame > fadeStart) {
+        const t = (s.userData.explodeFrame - fadeStart) / 30;
+        s.material.opacity = Math.max(0, 1 - t);
+        s.scale.multiplyScalar(0.985);
+      }
+    }
+
+    if (maxFrame >= EXPLODE_LIFETIME) {
+      finishExplode();
+    }
+  } else {
+    for (const s of shapes) {
+      s.rotation.y += s.userData.spinSpeed;
+      s.rotation.x += s.userData.spinSpeed * 0.5;
+    }
+  }
+
+  if (window.__torus) {
+    window.__torus.rotation.z += 0.003;
+  }
+
+  renderer.render(scene, camera);
+}
+
+init();
+animate();
+</script>
+</body>
+</html>

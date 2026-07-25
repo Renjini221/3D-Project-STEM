@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>my stem 3d thing!! :)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body {
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  #wrap {
+    max-width: 720px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  #wrap h1 {
+    font-size: 32px;
+    color: red;
+    text-shadow: 2px 2px 0 #fff;
+    margin-bottom: 6px;
+  }
+
+  #wrap > p {
+    font-size: 14px;
+    color: grey;
+    max-width: 480px;
+    margin: 0 auto 28px auto;
+    line-height: 1.5;
+  }
+
+  #cards {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    background:yellow;
+    border: 4px dashed red;
+    border-radius: 16px;
+    padding: 20px;
+    width: 190px;
+    box-shadow: 5px 5px 0px grey;
+    text-decoration: none;
+    color: grey;
+    display: block;
+    transition: transform 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+
+  .card .emj {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+
+  .card h2 {
+    font-size: 17px;
+    margin: 4px 0;
+    color: red;
+  }
+
+  .card p {
+    font-size: 12px;
+    color: grey;
+    line-height: 1.4;
+    margin: 6px 0 0 0;
+  }
+
+  .ftr {
+    margin-top: 32px;
+    font-size: 11px;
+    color: grey;
+  }
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <h1>my stem 3d thing!! </h1>
+  <p>hi!! i made 3 little interactive 3d pages for hack club polygon, each one shows a real math/physics/chemistry concept using three.js. click one to check it out :)</p>
+
+  <div id="cards">
+    <a class="card" href="math.html">
+    
+      <h2>the golden spiral</h2>
+      <p>math - shapes that grow by the golden ratio (φ ≈ 1.618), same pattern as shells + sunflowers</p>
+    </a>
+
+    <a class="card" href="physics.html">
+      <h2>orbital mechanics</h2>
+      <p>physics - planets orbiting a star following kepler's 3rd law (closer = faster)</p>
+    </a>
+
+    <a class="card" href="chemistry.html">
+      <h2>water molecule</h2>
+      <p>chemistry - a real 3d model of H2O with the actual 104.5° bond angle</p>
+    </a>
+  </div>
+
+  <p class="ftr">made for hack club polygon by me :) — three.js is hard but fun lol</p>
+</div>
+
+</body>
+</html>
