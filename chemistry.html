@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>water molecule!! :)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #chem-read {
+    border-color: mediumseagreen;
+    color: forestgreen;
+    display: none;
+  }
+  #chem-read .lbl {
+    color: mediumseagreen;
+  }
+</style>
+</head>
+<body>
+
+<div id="nav-bar">
+  <a class="nav-link" href="index.html">home</a>
+  <a class="nav-link" href="math.html">math</a>
+  <a class="nav-link" href="physics.html">physics</a>
+  <a class="nav-link act" href="chemistry.html">chemistry</a>
+</div>
+
+<div id="cont">
+  <h1>Water Molecule!! </h1>
+  <p>this is a model of H2O (water) - one oxygen atom (red) bonded to two hydrogen atoms (white). the bond angle is 104.5 degrees, which makes water a bent molecule instead of a straight line</p>
+  <p>that bent shape + the yellow lone electron pairs on oxygen is literally why water is polar, which is why it dissolves so much stuff!</p>
+  <button class="grn" onclick="toggleVibration()">toggle vibration</button>
+  <button class="grn" onclick="toggleBondLabels()" id="bond-lbl-btn">show bond info</button>
+  <p class="made-by">made for hack club polygon by me :) — three.js is hard but fun lol</p>
+</div>
+
+<div id="chem-read" class="read">
+  <div class="line"><span class="lbl">molecule:</span><span>H2O (water)</span></div>
+  <div class="line"><span class="lbl">bond angle:</span><span>104.5 deg</span></div>
+  <div class="line"><span class="lbl">shape:</span><span>bent</span></div>
+  <div class="line"><span class="lbl">bonds:</span><span>2 (covalent)</span></div>
+</div>
+
+<div id="inst">
+  drag to look around · scroll to zoom
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// chemistry page - a ball and stick model of a water molecule using
+// the ACTUAL real bond angle (104.5 degrees), not just a made up number
+
+let scene, camera, renderer, orbitCam;
+let chemGroup;
+let isVibrating = true;
+let vibrationTime = 0;
+let bondLabelsShown = false;
+
+function init() {
+  scene = initScene();
+
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  renderer = initRender();
+
+  orbitCam = makeCam(camera, { theta: 0.6, phi: 1.1, dist: 10, minDist: 3, maxDist: 30, lookY: 1 });
+  orbitCam.attach(renderer.domElement);
+  fixResize(camera, renderer);
+
+  buildMolecule();
+}
+
+function buildMolecule() {
+  chemGroup = new THREE.Group();
+  scene.add(chemGroup);
+
+  const bondLength = 1.3;
+  const halfAngle = (104.5 / 2) * (Math.PI / 180); // real H2O bond angle!
+
+  const oPos = new THREE.Vector3(0, 1.5, 0);
+  const h1Pos = new THREE.Vector3(
+    oPos.x - bondLength * Math.sin(halfAngle),
+    oPos.y - bondLength * Math.cos(halfAngle),
+    0
+  );
+  const h2Pos = new THREE.Vector3(
+    oPos.x + bondLength * Math.sin(halfAngle),
+    oPos.y - bondLength * Math.cos(halfAngle),
+    0
+  );
+
+  // oxygen atom - red, CPK coloring convention
+  const oTex = atomTex({ light: '#ff8787', dark: '#c92a2a' }, '#ffe3e3');
+  const oGeo = new THREE.SphereGeometry(0.55, 20, 20);
+  const oMat = new THREE.MeshStandardMaterial({ map: oTex });
+  const oAtom = new THREE.Mesh(oGeo, oMat);
+  oAtom.position.copy(oPos);
+  chemGroup.add(oAtom);
+
+  // hydrogen atoms - white/light, CPK coloring convention
+  const hTex = atomTex({ light: '#ffffff', dark: '#dee2e6' }, '#f1f3f5');
+  const hGeo = new THREE.SphereGeometry(0.32, 16, 16);
+
+  const h1Mat = new THREE.MeshStandardMaterial({ map: hTex });
+  const h1Atom = new THREE.Mesh(hGeo, h1Mat);
+  h1Atom.position.copy(h1Pos);
+  chemGroup.add(h1Atom);
+
+  const h2Mat = new THREE.MeshStandardMaterial({ map: hTex });
+  const h2Atom = new THREE.Mesh(hGeo, h2Mat);
+  h2Atom.position.copy(h2Pos);
+  chemGroup.add(h2Atom);
+
+  // bonds - thin cylinders oriented between atom centers
+  let bond1 = mkBond(oPos, h1Pos);
+  let bond2 = mkBond(oPos, h2Pos);
+  chemGroup.add(bond1);
+  chemGroup.add(bond2);
+
+  // lone pairs on oxygen - 2 small translucent spheres. real water has 2
+  // lone electron pairs that push the bond angle around
+  const lonePairGeo = new THREE.SphereGeometry(0.15, 10, 10);
+  const lp1 = new THREE.Mesh(lonePairGeo, new THREE.MeshStandardMaterial({ color: 0xffd43b, transparent: true, opacity: 0.6 }));
+  lp1.position.set(oPos.x - 0.3, oPos.y + 0.5, 0.3);
+  const lp2 = new THREE.Mesh(lonePairGeo, new THREE.MeshStandardMaterial({ color: 0xffd43b, transparent: true, opacity: 0.6 }));
+  lp2.position.set(oPos.x + 0.3, oPos.y + 0.5, -0.3);
+  chemGroup.add(lp1);
+  chemGroup.add(lp2);
+
+  chemGroup.userData = { oAtom, h1Atom, h2Atom, bond1, bond2, oPos, h1Pos, h2Pos };
+}
+
+function toggleVibration() {
+  isVibrating = !isVibrating;
+}
+
+function toggleBondLabels() {
+  bondLabelsShown = !bondLabelsShown;
+  document.getElementById('bond-lbl-btn').innerText = bondLabelsShown ? 'hide bond info' : 'show bond info';
+  document.getElementById('chem-read').style.display = bondLabelsShown ? 'block' : 'none';
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if (isVibrating && chemGroup) {
+    vibrationTime += 0.05;
+    const wobble = Math.sin(vibrationTime) * 0.06;
+
+    const { oPos, h1Pos, h2Pos } = chemGroup.userData;
+    let { h1Atom, h2Atom, bond1, bond2 } = chemGroup.userData;
+
+    h1Atom.position.set(h1Pos.x - wobble, h1Pos.y, h1Pos.z);
+    h2Atom.position.set(h2Pos.x + wobble, h2Pos.y, h2Pos.z);
+
+    // rebuild the bonds each frame so they stretch/compress with the wobble
+    chemGroup.remove(bond1);
+    chemGroup.remove(bond2);
+    const newBond1 = mkBond(oPos, h1Atom.position);
+    const newBond2 = mkBond(oPos, h2Atom.position);
+    chemGroup.add(newBond1);
+    chemGroup.add(newBond2);
+    chemGroup.userData.bond1 = newBond1;
+    chemGroup.userData.bond2 = newBond2;
+  }
+
+  renderer.render(scene, camera);
+}
+
+init();
+animate();
+</script>
+</body>
+</html>
