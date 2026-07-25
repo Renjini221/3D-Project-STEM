@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>orbital mechanics!! :)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #phys-read {
+    border-color: dodgerblue;
+    color: steelblue;
+  }
+  #phys-read .lbl {
+    color: dodgerblue;
+  }
+</style>
+</head>
+<body>
+
+<div id="nav-bar">
+  <a class="nav-link" href="index.html">home</a>
+  <a class="nav-link" href="math.html">math</a>
+  <a class="nav-link act" href="physics.html">physics</a>
+  <a class="nav-link" href="chemistry.html">chemistry</a>
+</div>
+
+<div id="cont">
+  <h1>Orbital Mechanics!! </h1>
+  <p>this shows kepler's 3rd law - planets closer to the star orbit way faster than planets further out. thats not just for looks, its literally how gravity works</p>
+  <p>try speeding up or slowing down time with the buttons and watch how the inner planet laps the outer ones</p>
+  <button class="blue" onclick="changeOrbitSpeed(1.5)">speed up</button>
+  <button class="blue" onclick="changeOrbitSpeed(0.6667)">slow down</button>
+  <button class="blue" onclick="resetOrbitSpeed()">normal speed</button>
+  <p class="made-by">made for hack club polygon by me :) — three.js is hard but fun lol</p>
+</div>
+
+<div id="phys-read" class="read">
+  <div class="line"><span class="lbl">planets:</span><span>4</span></div>
+  <div class="line"><span class="lbl">rule:</span><span>closer = faster</span></div>
+  <div class="line"><span class="lbl">law:</span><span>Kepler's 3rd</span></div>
+  <div class="line"><span class="lbl">speed:</span><span id="orb-spd-lbl">normal</span></div>
+</div>
+
+<div id="inst">
+  drag to look around · scroll to zoom
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// physics page - a little solar system that actually follows kepler's 3rd law
+// (bigger orbit = slower angular speed, using r^-1.5 to approximate T^2 proportional to r^3)
+
+let scene, camera, renderer, orbitCam;
+let planets = []; // { mesh, radius, speed, angle }
+let orbitSpeedMultiplier = 1;
+
+function init() {
+  scene = initScene();
+
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  renderer = initRender();
+
+  orbitCam = makeCam(camera, { theta: 0.7, phi: 0.9, dist: 28, minDist: 6, maxDist: 55, lookY: 1 });
+  orbitCam.attach(renderer.domElement);
+  fixResize(camera, renderer);
+
+  // central star
+  const starGeo = new THREE.SphereGeometry(1.4, 24, 24);
+  const starMat = new THREE.MeshStandardMaterial({ map: sunTex(), emissive: 0xffa500, emissiveIntensity: 0.5 });
+  const star = new THREE.Mesh(starGeo, starMat);
+  scene.add(star);
+
+  const planetConfigs = [
+    { radius: 4, size: 0.4, hue: 200 },
+    { radius: 7, size: 0.55, hue: 20 },
+    { radius: 10.5, size: 0.7, hue: 140 },
+    { radius: 14, size: 0.9, hue: 280 }
+  ];
+
+  for (const cfg of planetConfigs) {
+    const geo = new THREE.SphereGeometry(cfg.size, 20, 20);
+    const mat = new THREE.MeshStandardMaterial({ map: planetTex(cfg.hue) });
+    const mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
+
+    // faint orbit ring so you can see the path
+    const ringGeo = new THREE.RingGeometry(cfg.radius - 0.03, cfg.radius + 0.03, 64);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.25 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    scene.add(ring);
+
+    const baseSpeed = 0.9 / Math.pow(cfg.radius, 1.5);
+
+    planets.push({
+      mesh: mesh,
+      radius: cfg.radius,
+      speed: baseSpeed,
+      angle: Math.random() * Math.PI * 2
+    });
+  }
+
+  // a little moon around the outer planet for extra flavor
+  const moonGeo = new THREE.SphereGeometry(0.2, 12, 12);
+  const moonMat = new THREE.MeshStandardMaterial({ color: 0xced4da });
+  const moon = new THREE.Mesh(moonGeo, moonMat);
+  scene.add(moon);
+  window.__moon = moon;
+}
+
+function changeOrbitSpeed(mult) {
+  orbitSpeedMultiplier *= mult;
+  orbitSpeedMultiplier = Math.max(0.1, Math.min(8, orbitSpeedMultiplier));
+  updateOrbitSpeedLabel();
+}
+
+function resetOrbitSpeed() {
+  orbitSpeedMultiplier = 1;
+  updateOrbitSpeedLabel();
+}
+
+function updateOrbitSpeedLabel() {
+  const lblEl = document.getElementById('orb-spd-lbl');
+  lblEl.innerText = (orbitSpeedMultiplier === 1) ? 'normal' : orbitSpeedMultiplier.toFixed(1) + 'x';
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  for (const p of planets) {
+    p.angle += p.speed * orbitSpeedMultiplier * 0.02;
+    p.mesh.position.set(
+      Math.cos(p.angle) * p.radius,
+      0,
+      Math.sin(p.angle) * p.radius
+    );
+    p.mesh.rotation.y += 0.02;
+  }
+
+  if (window.__moon && planets.length > 0) {
+    const outer = planets[planets.length - 1];
+    const moonAngle = Date.now() * 0.003 * orbitSpeedMultiplier;
+    window.__moon.position.set(
+      outer.mesh.position.x + Math.cos(moonAngle) * 1.3,
+      0.3,
+      outer.mesh.position.z + Math.sin(moonAngle) * 1.3
+    );
+  }
+
+  renderer.render(scene, camera);
+}
+
+init();
+animate();
+</script>
+</body>
+</html>
